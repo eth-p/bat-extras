@@ -94,6 +94,19 @@ test:search_fixed() {
 	batgrep --fixed-strings '$' file.txt
 }
 
+test:files_with_matches() {
+	description "List each matching file once without highlighted output."
+	require_rg
+
+	local files status=0
+	files="$(batgrep -F ca file.txt link.txt --files-with-matches)" || fail "Filename search failed."
+	assert [ "$files" = $'file.txt\nlink.txt' ]
+
+	files="$(batgrep -l -F 'missing pattern' file.txt)" || status=$?
+	assert [ "$status" -eq 1 ]
+	assert [ -z "$files" ]
+}
+
 test:option_context() {
 	description "Search and use the context option."
 	snapshot stdout
