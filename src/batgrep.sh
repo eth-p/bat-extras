@@ -65,6 +65,9 @@ Options:
   -C, --context=[LINES]:
           A combination of --after-context and --before-context
 
+  -l, --files-with-matches:
+          List matching file paths without rendering or paging them.
+
   -p, --search-pattern:
           Tell pager to search for PATTERN. Currently supported pagers: less.
 
@@ -157,6 +160,7 @@ OPT_SNIP=""
 OPT_HIGHLIGHT=true
 OPT_SEARCH_PATTERN=false
 OPT_FIXED_STRINGS=false
+OPT_FILES_WITH_MATCHES=false
 OPT_NO_SEPARATOR=false
 BAT_STYLE="${BAT_STYLE:-header,numbers}"
 
@@ -209,6 +213,7 @@ while shiftopt; do
 	-i | --ignore-case)              OPT_CASE_SENSITIVITY="--ignore-case" ;;
 	-s | --case-sensitive)           OPT_CASE_SENSITIVITY="--case-sensitive" ;;
 	-S | --smart-case)               OPT_CASE_SENSITIVITY="--smart-case" ;;
+	-l | --files-with-matches)       OPT_FILES_WITH_MATCHES=true ;;
 
 	-A | --after-context)  shiftval; OPT_CONTEXT_AFTER="$OPT_VAL" ;;
 	-B | --before-context) shiftval; OPT_CONTEXT_BEFORE="$OPT_VAL" ;;
@@ -301,10 +306,7 @@ if [[ -z "$PATTERN" ]]; then
 	exit 1
 fi
 
-# Generate separator.
-SEP="$(printc "%{DIM}%${OPT_TERMINAL_WIDTH}s%{CLEAR}" | sed "s/ /─/g")"
-
-# Append ripgrep and bat arguments.
+# Append ripgrep arguments.
 if [[ -n "$OPT_CASE_SENSITIVITY" ]]; then
 	RG_ARGS+=("$OPT_CASE_SENSITIVITY")
 fi
@@ -312,6 +314,13 @@ fi
 if "$OPT_FOLLOW"; then
 	RG_ARGS+=("--follow")
 fi
+
+if "$OPT_FILES_WITH_MATCHES"; then
+	exec "$RIPGREP" "${RG_ARGS[@]}" --files-with-matches --sort path -- "$PATTERN" "${FILES[@]}"
+fi
+
+# Generate separator.
+SEP="$(printc "%{DIM}%${OPT_TERMINAL_WIDTH}s%{CLEAR}" | sed "s/ /─/g")"
 
 if "$OPT_COLOR"; then
 	BAT_ARGS+=("--color=always")

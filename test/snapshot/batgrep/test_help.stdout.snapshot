@@ -31,6 +31,9 @@ Options:
   -C, --context=[LINES]:
           A combination of --after-context and --before-context
 
+  -l, --files-with-matches:
+          List matching file paths without rendering or paging them.
+
   -p, --search-pattern:
           Tell pager to search for PATTERN. Currently supported pagers: less.
 
